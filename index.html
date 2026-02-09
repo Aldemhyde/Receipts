@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Meron akong tanta...</title>
+
+  <style>
+    /* Tap feedback (mobile-friendly) */
+    .btn-pop:active { transform: scale(0.96); }
+
+    /* Smooth movement for runaway YES */
+    #yesBtn { transition: left 140ms ease, top 140ms ease, transform 120ms ease; }
+
+    /* Fade + slide in for the YES result */
+    .fade-in-up {
+      animation: fadeInUp 550ms ease-out forwards;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Wiggle animation for NO */
+    .wiggle { animation: wiggle 380ms ease-in-out; }
+    @keyframes wiggle {
+      0%   { transform: translateX(0); }
+      20%  { transform: translateX(-6px) rotate(-1deg); }
+      40%  { transform: translateX(6px)  rotate(1deg); }
+      60%  { transform: translateX(-5px) rotate(-1deg); }
+      80%  { transform: translateX(5px)  rotate(1deg); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Floating hearts (lightweight) */
+    .heart {
+      position: fixed;
+      bottom: -24px;
+      pointer-events: none;
+      animation: floatUp 1400ms ease-out forwards;
+      opacity: 0.95;
+      z-index: 9999;
+      will-change: transform, opacity;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) scale(0.9); opacity: 0.95; }
+      100% { transform: translateY(-190px) scale(1.45); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body style="margin:0;padding:0;background:#fff5f7;font-family:Arial,Helvetica,sans-serif;">
+  <div style="max-width:600px;margin:0 auto;padding:24px;">
+    <div style="background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #ffd1dc;">
+
+      <!-- Header -->
+      <div style="background:linear-gradient(135deg,#ff4d6d,#ff758f);padding:28px 24px;color:#fff;">
+        <h1 style="margin:0;font-size:28px;line-height:1.2;">Meron akong tanta...</h1>
+        <p style="margin:10px 0 0;font-size:16px;opacity:.95;">
+          Tikret wan ito otey!!?
+        </p>
+      </div>
+
+      <!-- Content -->
+      <div style="padding:24px;color:#333;">
+
+        <!-- Main Question (changes when "No" is clicked) -->
+        <p id="question" style="margin:0 0 16px;font-size:16px;line-height:1.6;">
+          Want want ikaw na wan kasama ko sa valentines pwease!! 
+        </p>
+
+        <!-- Buttons -->
+        <div id="choices" style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 10px;">
+          <!-- YES -->
+          <button
+            id="yesBtn"
+            type="button"
+            class="btn-pop"
+            style="
+              cursor:pointer;
+              border:none;
+              padding:12px 18px;
+              border-radius:12px;
+              background:#ff4d6d;
+              color:#fff;
+              font-size:15px;
+              font-weight:700;
+              box-shadow:0 6px 16px rgba(255,77,109,.25);
+            "
+          >
+            Ess!!!
+          </button>
+
+          <!-- Yayaw -->
+          <button
+            id="noBtn"
+            type="button"
+            class="btn-pop"
+            style="
+              cursor:pointer;
+              border:none;
+              padding:12px 18px;
+              border-radius:12px;
+              background:#ffd1dc;
+              color:#8a2d3c;
+              font-size:15px;
+              font-weight:700;
+              box-shadow:none;
+            "
+            title="Try clicking… 😄"
+          >
+            Yayaw!
+          </button>
+        </div>
+
+        <!-- Result -->
+        <div id="result" style="display:none;margin-top:14px;">
+          <div id="resultInner">
+            <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">
+              Yey! Yuyuyaya! 🥰
+            </p>
+
+            <img
+              src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZDZ1aGtwZTEza3ZocGFwb2dlZjh3ZHo3b2Rqa29hNjF6a2lueG5nMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ynRrAHj5SWAu8RA002/giphy.gif"
+              alt="Happy Valentine GIF"
+              style="width:100%;max-width:520px;border-radius:12px;display:block;margin:0 auto;border:1px solid #ffe0e6;"
+            />
+
+            <p style="margin:12px 0 0;font-size:15px;color:#555;line-height:1.6;">
+              YaYaYa! Anamyu! Get your dress ready lovey! 🦖🦖🦖
+            </p>
+
+            <hr style="border:none;border-top:1px solid #ffe0e6;margin:22px 0;" />
+
+            <p style="margin:0;font-size:14px;color:#444;">
+              — <strong>Kinreck wan</strong>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questionEl = document.getElementById("question");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const choices = document.getElementById("choices");
+    const result = document.getElementById("result");
+
+    // --- Create a stable runway so YES can move around (mobile-friendly) ---
+    function setupRunway() {
+      choices.style.position = "relative";
+      choices.style.height = "64px";
+      choices.style.display = "block"; // override flex to keep absolute positioning stable
+
+      // YES starts at left, NO at right
+      yesBtn.style.position = "absolute";
+      yesBtn.style.left = "0px";
+      yesBtn.style.top = "0px";
+
+      noBtn.style.position = "absolute";
+      noBtn.style.right = "0px";
+      noBtn.style.top = "0px";
+    }
+    setupRunway();
+
+    // Cute “No” flow (playful + safe)
+    const noFlow = [
+      { q: "Hawa!!! 🥺", noText: "Batet?!" },
+      { q: "Batet yayaw mo! o! o! 😡", noText: "TA na wan?" },
+      { q: "Tiguwo may iba ka nang wuv! 🥺", noText: "Hmp! 😤" },
+      { q: "Pwease!? 🥺👉👈", noText: "Aaaa!!" },
+      { q: "Mag ask na wan ato uwit otey?? 💖", noText: "Isa pa otey po?!" }
+    ];
+
+    let noCount = 0;
+
+    // --- Runaway YES controls ---
+    let runawayEnabled = false; // only after first NO
+    let escapes = 0;
+    const maxEscapes = 8; // after this, YES stops running so she can click
+
+    function moveYesRandomly() {
+      const box = choices.getBoundingClientRect();
+      const btn = yesBtn.getBoundingClientRect();
+
+      const maxX = Math.max(0, box.width - btn.width);
+      const maxY = Math.max(0, box.height - btn.height);
+
+      const x = Math.floor(Math.random() * (maxX + 1));
+      const y = Math.floor(Math.random() * (maxY + 1));
+
+      yesBtn.style.left = x + "px";
+      yesBtn.style.top = y + "px";
+    }
+
+    function tryRunaway() {
+      if (!runawayEnabled) return;
+      if (escapes >= maxEscapes) return;
+
+      escapes++;
+      moveYesRandomly();
+
+      // After enough escapes, stop running and let her click
+      if (escapes === maxEscapes) {
+        questionEl.textContent = "Baby wan hehe";
+        yesBtn.style.left = "0px";
+        yesBtn.style.top = "0px";
+      }
+    }
+
+    // Run away on hover (desktop) + touchstart (mobile)
+    yesBtn.addEventListener("pointerenter", tryRunaway);
+    yesBtn.addEventListener("touchstart", tryRunaway, { passive: true });
+
+    function showYesState() {
+      result.style.display = "block";
+      choices.style.display = "none";
+
+      // Smooth scroll to result (best on phones)
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      // Fade in result
+      const inner = document.getElementById("resultInner");
+      if (inner) inner.classList.add("fade-in-up");
+
+      // CRAZY hearts 💥
+      burstHearts(36);
+    }
+
+    yesBtn.addEventListener("click", showYesState);
+
+    // Wiggle on NO click
+    function wiggleNo() {
+      noBtn.classList.remove("wiggle");
+      void noBtn.offsetWidth; // restart animation reliably
+      noBtn.classList.add("wiggle");
+    }
+
+    noBtn.addEventListener("click", () => {
+      wiggleNo();
+
+      // After finishing the flow, refresh to restart (easy + phone-friendly)
+      if (noCount >= noFlow.length) {
+        location.reload();
+        return;
+      }
+
+      const step = noFlow[noCount];
+      questionEl.textContent = step.q;
+      noBtn.textContent = step.noText;
+
+      // Enable runaway after the first NO (so it doesn't run immediately)
+      if (noCount >= 1) runawayEnabled = true;
+
+      // Make YES more tempting as it goes 😄
+      if (noCount >= 1) yesBtn.textContent = "Sige na?";
+      if (noCount >= 3) yesBtn.textContent = "Sige na nga!";
+
+      noCount++;
+    });
+
+    // ---- Hearts helpers (lightweight) ----
+    function burstHearts(count) {
+      const hearts = ["💖","💘","💗","💕","💞","💓","🫶"];
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => spawnHeart(hearts[Math.floor(Math.random() * hearts.length)]), i * 35);
+      }
+    }
+
+    function spawnHeart(symbol) {
+      const el = document.createElement("div");
+      el.className = "heart";
+      el.textContent = symbol;
+
+      const x = Math.random() * (window.innerWidth - 24);
+      el.style.left = x + "px";
+      el.style.fontSize = (14 + Math.random() * 22) + "px";
+
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+  </script>
+</body>
+</html>
